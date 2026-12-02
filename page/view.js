@@ -280,6 +280,7 @@
   // English card copy and parameter labels. The catalog keeps the Chinese
   // panel labels as its display source; this map is the English peer.
   var WHY_EN = {
+    "xingchi-turns": "The upstream counts model replies per request. When the count reaches the threshold, older turns fold into a card while the current turn and its tool calls stay intact.",
     "session-dedup": "Replace text already sent in this session with a reference; nothing is summarized or dropped.",
     ccr: "Replace large repeated or contiguous blocks with content-addressed references; originals stay retrievable.",
     lite: "Whitespace, repeated lines and formatting only — never wording. Fastest, always safe.",
@@ -331,6 +332,15 @@
 
   // [label, description] keyed by strategy id and config field key for English mode.
   var FIELD_EN = {
+    "xingchi-turns": {
+      turns: ["Compact every N turns", "Compact once the user turn count reaches N."],
+      replies: ["Model reply threshold", "Compact once the model reply count reaches N; tool calls and reasoning blocks each count once."],
+      keep: ["Turns kept", "How many recent turns stay verbatim after compaction."],
+      keepReplies: ["Replies kept", "How many recent model replies stay after compaction."],
+      maxItems: ["Item cap", "Above this, only the oldest complete turns are dropped."],
+      digest: ["Card budget", "Character budget for the folded card."],
+      scope: ["Scope", "Restrict to the xingchi / bzd channel, or apply to every model."],
+    },
     "session-dedup": {
       minBlockChars: ["Minimum block chars", "Blocks shorter than this are not deduplicated."],
       fuzzy: ["Fuzzy near-duplicate dedup", "Replace a whole message whose similarity to an earlier message is 85% or more with a retrievable CCR reference. Requires the caller's CCR retrieve tool; otherwise skipped. Similarity threshold and other fine settings are options-only."],

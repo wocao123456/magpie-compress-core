@@ -66,6 +66,7 @@ function overLimit(body, maxBytes) {
 // 默认档在这里说一次。package.json 的 magpie.options.strategies、README 的「预设」段
 // 是同一张表，必须都等于 catalog.presetStrategies("safe")；config-contract C-14 盯着。
 export const DEFAULT_STRATEGIES = Object.freeze({
+  "xingchi-turns": false,
   "session-dedup": true,
   ccr: true,
   lite: true,

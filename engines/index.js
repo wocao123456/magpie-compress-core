@@ -1,5 +1,6 @@
 // 引擎注册表 —— 把 catalog.js 的元数据和 engines/*.js 的实现合并。
 // 新增引擎时：在这里加一行 import + 往 MODULES 里塞一个条目。
+import * as xingchiTurns from "./xingchi-turns.js"
 import * as sessionDedup from "./session-dedup.js"
 import * as lite from "./lite.js"
 import * as rtk from "./rtk/index.js"
@@ -18,6 +19,7 @@ import * as omniglyph from "./omniglyph.js"
 import { ENGINES, ORDER, engineById } from "../catalog.js"
 
 const MODULES = {
+  "xingchi-turns": xingchiTurns,
   "session-dedup": sessionDedup,
   lite,
   rtk,

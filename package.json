@@ -79,6 +79,7 @@
     ],
     "options": {
       "strategies": {
+        "xingchi-turns": false,
         "session-dedup": true,
         "ccr": true,
         "lite": true,

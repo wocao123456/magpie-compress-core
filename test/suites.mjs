@@ -9,6 +9,7 @@
 // a failure reads the same way under either runner.
 export const suites = [
   "adapter.test.mjs",
+  "xingchi-turns.test.mjs",
   "capture-store.test.mjs",
   "capture-command.test.mjs",
   "redact.test.mjs",

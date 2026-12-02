@@ -38,6 +38,34 @@
 
 export const ENGINES = [
   {
+    id: "xingchi-turns",
+    fields: [
+      { key: "turns", type: "number", label: "每 N 轮压缩一次", description: "用户轮数到 N 就压一次", defaultValue: 100, min: 5, max: 200 },
+      { key: "replies", type: "number", label: "模型回复阈值", description: "模型回复数到 N 就压一次；工具调用、推理块各算一次", defaultValue: 100, min: 5, max: 200 },
+      { key: "keep", type: "number", label: "保留轮数", description: "压缩后保留最近几轮原文", defaultValue: 12, min: 1, max: 60 },
+      { key: "keepReplies", type: "number", label: "保留回复数", description: "压缩后保留最近几次模型回复", defaultValue: 35, min: 1, max: 200 },
+      { key: "maxItems", type: "number", label: "条目上限", description: "超过后只丢最早的完整轮次", defaultValue: 120, min: 8, max: 2000 },
+      { key: "digest", type: "number", label: "卡片字数", description: "折叠卡片的内容预算", defaultValue: 1600, min: 200, max: 20000 },
+      { key: "models", type: "string", label: "生效模型", description: "逗号分隔的前缀，留空表示所有模型", defaultValue: "bzd/" },
+    ],
+    label: "星驰轮数",
+    description:
+      "Compacts older turns when the upstream model-reply count approaches its per-request limit, keeping the current turn and its tool calls intact.",
+    why: "上游按模型回复次数计上限（工具调用、推理块各算一次）。到数时把更早的轮次折成卡片，当前轮的工具调用与结果整段保留，不拆工具链。",
+    stackPriority: 1,
+    lossy: true,
+    cacheImpact: "high",
+    isSingleMode: false,
+    levels: null,
+    sampling: false,
+    inputScope: "messages",
+    available: true,
+    requires: null,
+    tier: null,
+    tierPct: null,
+    tierN: null,
+  },
+  {
     id: "session-dedup",
     fields: [
       { key: "minBlockChars", type: "number", label: "最小块字符", description: "小于这个长度的文本块不参与去重", defaultValue: 80, min: 20, max: 4000 },

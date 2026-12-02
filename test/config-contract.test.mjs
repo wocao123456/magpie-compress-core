@@ -34,6 +34,7 @@ const ENGINES_DIR = join(here, "..", "engines")
 // id → 相对 engines/ 的实现路径。engineModule 不暴露文件位置，所以这里显式建表；
 // 新增引擎时漏建表会被 C-04 抓到（表里没有的已移植引擎会失败）。
 const SOURCES = {
+  "xingchi-turns": "xingchi-turns.js",
   "session-dedup": "session-dedup.js",
   lite: "lite.js",
   rtk: "rtk/index.js",
