@@ -8,7 +8,12 @@ import { restoreStructured, parseYamlSubset, parseDelimited } from "./engines/le
 export const TELEMETRY_VERSION = 1
 
 export function clone(value) {
-  return typeof structuredClone === "function" ? structuredClone(value) : JSON.parse(JSON.stringify(value))
+  // magpie 交过来的 body 可能带 structuredClone 克隆不了的成员（代理/函数），
+  // 直接抛会让整条管线 fail-open，压缩永远不生效。先试结构化克隆，不行退回 JSON。
+  if (typeof structuredClone === "function") {
+    try { return structuredClone(value) } catch { /* fall through */ }
+  }
+  try { return JSON.parse(JSON.stringify(value)) } catch { return value }
 }
 export function byteLength(value) {
   return new TextEncoder().encode(JSON.stringify(value) || "").length
@@ -359,7 +364,8 @@ export function runPipeline(body, ctx, options = {}, beforeBody = null) {
       continue
     }
     const t = Date.now()
-    const snapshot = clone(body)
+    // 引擎声明自己 fail-open（selfRestoring）时不做整包快照：省掉大 body 的一次深拷贝。
+    const snapshot = engine.selfRestoring === true ? null : clone(body)
     const stateSnapshot = clone(ctx.state)
     try {
       const cfg = engineConfig(engine, options)
@@ -390,7 +396,7 @@ export function runPipeline(body, ctx, options = {}, beforeBody = null) {
         if (record.roundTrip.passed !== record.roundTrip.checked) throw new Error("round_trip_mismatch")
       }
     } catch (error) {
-      restore(body, snapshot)
+      if (snapshot) restore(body, snapshot)
       ctx.state = stateSnapshot
       record.afterBytes = byteLength(body)
       currentBytes = record.afterBytes

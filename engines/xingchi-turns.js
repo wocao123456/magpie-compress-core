@@ -22,6 +22,9 @@ export const stackPriority = 1
 export const isSingleMode = false
 export const levels = null
 export const available = true
+// 这个引擎自己 try/catch 兜底并返回 false，不靠管线的整包快照回滚。
+// 管线看到这个标记就不再 structuredClone 整个 body——大对话上那是一次几十毫秒的开销。
+export const selfRestoring = true
 
 export const configSchema = [
   { key: "turns", type: "number", label: "每 N 轮压缩一次", description: "用户轮数到 N 就压一次", defaultValue: 100, min: 5, max: 200 },
