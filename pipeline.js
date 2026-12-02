@@ -340,7 +340,10 @@ export function runPipeline(body, ctx, options = {}, beforeBody = null) {
       })),
     }
   }
-  const beforeBytes = byteLength(body)
+  // 大对话上 JSON.stringify 一次就是几十毫秒；不要字节统计时整段跳过，
+  // 否则光记账就可能把钩子顶过 magpie 的时限。
+  const accounting = !(options && options.accounting === "off")
+  const beforeBytes = accounting ? byteLength(body) : 0
   const records = []
   ctx.state = ctx.state || {}
   const guard = guardPreservedSegments(body, ctx, options)
@@ -352,7 +355,7 @@ export function runPipeline(body, ctx, options = {}, beforeBody = null) {
   // 占位符替换已经把保护段换成几个字节的 marker；从这里起按占位后的身体记账，
   // 引擎的 savedBytes 才是它自己省的体积，而不是把保护段抠掉的差值记在它头上。
   // 无保护段时不重测，省掉一次大 body 的 stringify。
-  if (guard.plan.segments > 0) currentBytes = byteLength(body)
+  if (accounting && guard.plan.segments > 0) currentBytes = byteLength(body)
   for (const engine of PIPELINE) {
     const record = { id: engine.id, label: engine.label || engine.id, available: engine.available !== false, enabled: strategyEnabled(engine, options), status: "skipped", reason: engine.available === false ? "unavailable" : "disabled", beforeBytes: currentBytes, afterBytes: 0, ms: 0 }
     if (!record.enabled) { record.afterBytes = currentBytes; records.push(record); continue }
@@ -381,7 +384,7 @@ export function runPipeline(body, ctx, options = {}, beforeBody = null) {
           if (Number.isFinite(value) && value >= 0) record[key] = value
         }
       }
-      if (changed) { record.afterBytes = byteLength(body); currentBytes = record.afterBytes } else { record.afterBytes = currentBytes }
+      if (changed) { record.afterBytes = accounting ? byteLength(body) : 0; currentBytes = record.afterBytes } else { record.afterBytes = currentBytes }
       record.ms = Date.now() - t
       record.status = changed ? "hit" : "skipped"
       record.reason = changed ? "changed" : reasonFor(engine, ctx)
@@ -398,7 +401,7 @@ export function runPipeline(body, ctx, options = {}, beforeBody = null) {
     } catch (error) {
       if (snapshot) restore(body, snapshot)
       ctx.state = stateSnapshot
-      record.afterBytes = byteLength(body)
+      record.afterBytes = accounting ? byteLength(body) : 0
       currentBytes = record.afterBytes
       record.ms = Date.now() - t
       record.status = "fail_open"
